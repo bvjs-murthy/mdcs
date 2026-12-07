@@ -86,10 +86,10 @@ public class Stream {
                             heads.put(key, value);
                         }
 
-                        String lenline = readLine();
-
                         int len = Integer.parseInt(
-                            lenline.substring(1, lenline.indexOf(']'))
+                            readLine()
+                                .replace("[", "")
+                                .replace("]", "")
                         );
 
                         String payload = readBytes(len);
@@ -178,7 +178,6 @@ public class Stream {
             public void run(){
 
                 try{
-
                     while (true){
                         String msg = eque.take();
 
@@ -236,9 +235,7 @@ public class Stream {
      * Each service tag corresponds to predefined set of actions possible. Any action that is not
      * in the domain of a service must be ignored.
      */
-    public enum Service{
-        AUTH, UPDATE
-    }
+    public enum Service{ AUTH, UPDATE }
 
     public interface Action{ Service service(); }
 
@@ -257,7 +254,7 @@ public class Stream {
     }
 
     /**
-     * Temporarily stores the parsed message as received from the IPC stdin, before utilised by
+     * Provides structure to the parsed message as received from the IPC stdin, before utilised by
      * the concerned sub-process.
      */
     public static class Response{
@@ -356,7 +353,7 @@ public class Stream {
 
     public static class Log{
         private static final DateTimeFormatter F = DateTimeFormatter.ofPattern(
-            "yyyy-MM-dd HH:mm:ss.SSS"
+            "HH:mm:ss.SSS"
         ).withZone(ZoneId.systemDefault());
 
         private final long timestamp = System.currentTimeMillis();
@@ -367,7 +364,7 @@ public class Stream {
         public String get(){
             String ts = F.format(Instant.ofEpochMilli(this.timestamp));
 
-            return "[ " + ts + " ][ " + this.level + " ] " + this.producer + ": " + this.msg;
+            return ts + " [ " + this.level + " ] " + this.producer + ": " + this.msg;
         }
 
         public Log(Object producer, String level, String msg)
@@ -407,8 +404,7 @@ public class Stream {
     public CompletableFuture<Response> request(Message msg)
     throws InterruptedException{
 
-        if (!this.ipc.status())
-            throw new IllegalStateException("IPC connection failed");
+        if (!this.ipc.status()) throw new IllegalStateException("IPC connection failed");
 
         CompletableFuture<Response> promise = new CompletableFuture<>();
         this.promises.put(msg.getId(), promise);

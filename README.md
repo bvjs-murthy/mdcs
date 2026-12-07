@@ -46,21 +46,21 @@ multiple devices.
 - [Features](docs/overview/features.md)
 
 ### Architecture
-- [Overview](docs/architecture/overview.md)
-- [Folder Structure](docs/architecture/folder-structure.md)
+- [Overview](docs/arch/overview.md)
+- [Folder Structure](docs/arch/tree.md)
 
 ### Modules
 - [Internal Modules](docs/modules/internal.md)
 - [Feature Modules](docs/modules/feature.md)
 
 ### System Design
-- [App Bootstrap](docs/system-design/app-bootstrap.md)
-- [Authentication System](docs/system-design/auth-system.md)
-- [State Storage](docs/system-design/state-store.md)
-- [Standards](docs/system-design/standards.md)
+- [App Bootstrap](docs/design/app-bootstrap.md)
+- [Authentication System](docs/design/auth-system.md)
+- [State Storage](docs/design/state-store.md)
+- [Standards](docs/design/standards.md)
 
 ### Development
-- [Build Commands](docs/development/build-commands.md)
+- [Build Commands](docs/devl/build-commands.md)
 
 ## Development Roadmap
 Will be updated as needed as project evolves

@@ -82,11 +82,9 @@ class App {
     }
 
     private int auth(String option){
-        option = option.toLowerCase();
         State state = new State();
 
-        if (option.equals("login"))
-            new Login(this.server, this.stream, state).run();
+        if (option.equals("login")) new Login(this.server, this.stream, state).run();
 
         else if (option.equals("register")){
             try { new Register(this.server, this.stream, state).run(); }

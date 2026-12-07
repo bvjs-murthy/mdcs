@@ -205,7 +205,7 @@ public class Schema implements Runnable{
 
             this.stream.log(
                 this, "CRITICAL", 
-                "Expected data field doesn't exist or can't be accessed in UNKNOWN file."
+                "Expected data field doesn't exist or can't be accessed in UNKNOWN FILE."
             );
 
             this.report.setAppState(AppState.TERMINATE);
