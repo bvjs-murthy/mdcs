@@ -3,7 +3,7 @@ package com.mdcs.core.bootstrap;
 import java.io.IOException;
 import com.mdcs.shared.fileio.FileIO;
 import com.mdcs.core.Stream;
-import com.mdcs.shared.fileio.DataClasses.Accounts;
+import com.mdcs.shared.fileio.DTO.Account;
 
 /*
 Determines the user state: 
@@ -24,14 +24,14 @@ public class UserState {
 
     private final Stream stream;
 
-    private Accounts read(){
+    private Account read(){
         /*
-        If came to this phase, format of Accounts.json would have already validated before. So,
+        If came to this phase, format of account.json would have already validated before. So,
         assuming it is correct and neglecting exceptions here.
         */
 
         try{
-            Accounts acc = FileIO.fileRead(Accounts.class);
+            Account acc = FileIO.fileRead(Account.class);
 
             return acc;
         } catch (IOException e){
@@ -49,7 +49,7 @@ public class UserState {
     }
 
     private String state(){
-        Accounts acc;
+        Account acc;
         
         if ((acc = this.read()) == null) return "LOGGED_OUT";
 

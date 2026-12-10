@@ -3,7 +3,7 @@ package com.mdcs.shared.utils;
 import java.io.File;
 import java.nio.file.Paths;
 
-public class SystemUtils {
+public class SysUtils {
 
     public static String getOS(){
         String os = System.getProperty("os.name").toLowerCase();
@@ -18,7 +18,7 @@ public class SystemUtils {
         else return "OTHERS";
     }
 
-    public static String getAppDataDirectory(){
+    public static String getDataDir(){
         String appdata_path;
 
         switch (getOS()) {

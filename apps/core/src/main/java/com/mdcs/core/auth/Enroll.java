@@ -10,7 +10,7 @@ import com.mdcs.core.Stream;
 import com.mdcs.core.Stream.AuthAct;
 import com.mdcs.core.Stream.Message;
 import com.mdcs.core.Stream.Response;
-import com.mdcs.shared.fileio.DataClasses.Device;
+import com.mdcs.shared.fileio.DTO.Device;
 import com.mdcs.shared.models.State;
 import com.mdcs.shared.models.State.AuthState;
 import com.mdcs.shared.models.auth.Network.EnrollFirReq;

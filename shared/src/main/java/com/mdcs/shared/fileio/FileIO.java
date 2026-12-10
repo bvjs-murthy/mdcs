@@ -1,12 +1,5 @@
 package com.mdcs.shared.fileio;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
-import com.mdcs.shared.utils.SystemUtils;
-
 import static com.fasterxml.jackson.databind.SerializationFeature.INDENT_OUTPUT;
 
 import java.io.File;
@@ -16,8 +9,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.mdcs.shared.utils.SysUtils;
 
 public class FileIO{
+
+        // Possible file types are, JSON, CONF, BIN
+
     private static ObjectMapper mapper = new ObjectMapper().enable(INDENT_OUTPUT);
 
     // To convert an Object to JSON format
@@ -54,7 +55,7 @@ public class FileIO{
     throws IOException{ return Files.readString(Path.of(path)); }
 
     // For writing from generics
-    public static <T extends DataClasses.HasPath> void createAndWrite(Class<T> file)
+    public static <T extends DTO.Template> void createAndWrite(Class<T> file)
     throws ReflectiveOperationException, IOException{
         T obj = file.getDeclaredConstructor().newInstance();
         fileWrite(obj);
@@ -62,7 +63,7 @@ public class FileIO{
 
     // For writing files from objects
     // Required object properties: file.path (expected to exist)
-    public static <T extends DataClasses.HasPath> void fileWrite(T file)
+    public static <T extends DTO.Template> void fileWrite(T file)
     throws IOException{
         String path = file.getPath();
         mapper.writeValue(new File(path), file);
@@ -107,13 +108,13 @@ public class FileIO{
         mapper.writerWithDefaultPrettyPrinter().writeValue(new File(path), node);
     }
 
-    public static void createAppFileDirs(){
-        String app_dir = SystemUtils.getAppDataDirectory();
+    public static void makedirs(){
+        String app_dir = SysUtils.getDataDir();
 
-        new File(app_dir, "entities").mkdirs();
-        new File(app_dir, "application").mkdirs();
-        new File(app_dir, "logs").mkdirs();
-        new File(app_dir, "plugins").mkdir();
-        new File(app_dir, "secrets").mkdir();
+        new File(app_dir, "app").mkdirs();
+        new File(app_dir, "entity").mkdirs();
+        new File(app_dir, "log").mkdirs();
+        new File(app_dir, "plugin").mkdir();
+        new File(app_dir, "secret").mkdir();
     }
 }

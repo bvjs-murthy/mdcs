@@ -14,7 +14,7 @@ import com.mdcs.shared.network.ProtoMet;
 import com.mdcs.core.Stream;
 import com.mdcs.core.Stream.Message;
 import com.mdcs.core.Stream.UpdateAct;
-import com.mdcs.shared.fileio.DataClasses;
+import com.mdcs.shared.fileio.DTO;
 import com.mdcs.shared.fileio.FileIO;
 
 /*
@@ -34,7 +34,7 @@ public class Version implements Runnable{
     private ProtoMet server;
     private Properties ver;
     private Network.UpdRes ver_meta;
-    private DataClasses.Plugins plugins;
+    private DTO.Plugins plugins;
     
     private void pluginUpate(){
         /*
@@ -165,8 +165,8 @@ public class Version implements Runnable{
         
         try{
             // Data as written by local plugins available on user device
-            this.plugins = FileIO.fileRead(DataClasses.Plugins.class);
-            Map<String, DataClasses.Plugin> plg_data;
+            this.plugins = FileIO.fileRead(DTO.Plugins.class);
+            Map<String, DTO.Plugin> plg_data;
 
             if ((plg_data = this.plugins.plugins) == null) plg_data = new HashMap<>();
 

@@ -3,14 +3,10 @@ package com.mdcs.shared.fileio;
 import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.mdcs.shared.utils.SysUtils;
 
-import com.mdcs.shared.utils.SystemUtils;
-
-// Maintains blue print of file structures mapped to java classes
-
-public class DataClasses{
+public class DTO{
 
     // Generic field rules class
     public static class FieldRules{
@@ -23,14 +19,15 @@ public class DataClasses{
         }
     }
 
-    public interface HasPath{ String getPath(); }
+    public interface Template{
+        String getPath();
+        String getFormat();
+    }
 
-    // Template for Accounts.json file
-    public static class Accounts implements HasPath{   
+    public static class Account implements Template{   
 
         private static final String path = Paths.get(
-            SystemUtils.getAppDataDirectory(), 
-            "entities", "Accounts.json"
+            SysUtils.getDataDir(), "entity", "account.conf"
         ).toString();
 
         public String
@@ -42,11 +39,10 @@ public class DataClasses{
 
         public boolean logged_in;
 
-        @JsonIgnore
         public String getPath(){ return path; }
+        public String getFormat(){ return "TEXT"; }
 
-        // When data is sent
-        public Accounts(String details[]){
+        public Account(String details[]){
             this.user_id = details[0];
             this.username = details[1];
             this.email = details[2];
@@ -55,15 +51,13 @@ public class DataClasses{
             this.logged_in = details[5].equals("true");
         }
 
-        public Accounts(){}
+        public Account(){}
     }
 
-    // Template for Device.json
-    public static class Device implements HasPath{
+    public static class Device implements Template{
 
         private static final String path = Paths.get(
-            SystemUtils.getAppDataDirectory(), 
-            "entities", "Device.json"
+            SysUtils.getDataDir(), "entity", "device.conf"
         ).toString();
 
         public String
@@ -72,10 +66,9 @@ public class DataClasses{
             workspace_id,
             workspace_name;
 
-        @JsonIgnore
         public String getPath(){ return path; }
+        public String getFormat(){ return "TEXT"; }
 
-        // When data is sent
         public Device(String details[]){
             this.device_id = details[0];
             this.device_name = details[1];
@@ -86,69 +79,64 @@ public class DataClasses{
         public Device(){}
     }
 
-    // Template for Configs.json
-    public static class Configs implements HasPath{
+    public static class Config implements Template{
 
         private static final String path = Paths.get(
-            SystemUtils.getAppDataDirectory(), 
-            "application", "Configs.json"
+            SysUtils.getDataDir(), "app", "config.json"
         ).toString();
 
         @JsonIgnore
         public String getPath(){ return path; }
+        public String getFormat(){ return "JSON"; }
 
         // Just a place holder, this will be update during UI modules
         public String temp_field;
     }
 
-    // Template for ModulePaths.json
-    public static class ModulePaths implements HasPath{
+    public static class Modules implements Template{
 
         private static final String path = Paths.get(
-            SystemUtils.getAppDataDirectory(), 
-            "application", "ModulePaths.json"
+            SysUtils.getDataDir(), "app", "module.conf"
         ).toString();
 
         public String
             clipboard,
-            file_share,
-            folder_sync,
+            fileshare,
+            foldersync,
             protocols,
-            application_acess,
-            scheduler,
+            app_access,
+            schedule,
             host,
             client,
             mesh;
 
         @JsonIgnore
         public String getPath(){ return path; }
+        public String getFormat(){ return "TEXT"; }
 
-        // When data is sent
-        public ModulePaths(String details[]){
+        public Modules(String details[]){
             this.clipboard = details[0];
-            this.file_share = details[1];
-            this.folder_sync = details[2];
+            this.fileshare = details[1];
+            this.foldersync = details[2];
             this.protocols = details[3];
-            this.application_acess = details[4];
-            this.scheduler = details[5];
+            this.app_access = details[4];
+            this.schedule = details[5];
             this.host = details[6];
             this.client = details[7];
             this.mesh = details[8];
         }
 
-        public ModulePaths(){}
+        public Modules(){}
     }
 
-    // Template for Data.json
-    public static class Data implements HasPath{
+    public static class Data implements Template{
 
         private static final String path = Paths.get(
-            SystemUtils.getAppDataDirectory(), 
-            "application", "Data.json"
+            SysUtils.getDataDir(), "app", "data.conf"
         ).toString();
 
-        @JsonIgnore
         public String getPath(){ return path; }
+        public String getFormat(){ return "TEXT"; }
 
         // Just a place holder, this will be update during later modules/services/plugins
         public String temp_field;
@@ -161,30 +149,28 @@ public class DataClasses{
         public boolean compatible;
     }
 
-    // Template for Plugins.json
-    public static class Plugins implements HasPath{
+    public static class Plugins implements Template{
 
         private static final String path = Paths.get(
-            SystemUtils.getAppDataDirectory(), 
-            "plugins", "Plugin.json"
+            SysUtils.getDataDir(), "plugin", "installed.json"
         ).toString();
 
         @JsonIgnore
         public String getPath(){ return path; }
+        public String getFormat(){ return "JSON"; }
 
         // plugin name -> Plugin
         public Map<String, Plugin> plugins = new HashMap<>();
     }
 
-    // Template for Cikey.key
-    public class Cikey implements HasPath{
+    public static class Cikey implements Template{
 
         private static final String path = Paths.get(
-            SystemUtils.getAppDataDirectory(), 
-            "secrets", "Cikey.key"
+            SysUtils.getDataDir(), "secret", "cikey"
         ).toString();
         
         public String getPath(){ return path; }
+        public String getFormat(){ return "TEXT"; }
 
         public static String getCiPath(){ return path; }
     }

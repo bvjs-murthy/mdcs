@@ -12,7 +12,7 @@ import com.mdcs.core.Stream.AuthAct;
 import com.mdcs.core.Stream.Message;
 import com.mdcs.core.Stream.Response;
 import com.mdcs.shared.fileio.FileIO;
-import com.mdcs.shared.fileio.DataClasses.Accounts;
+import com.mdcs.shared.fileio.DTO.Account;
 import com.mdcs.shared.models.auth.Network.CreateUsrReq;
 import com.mdcs.shared.models.auth.Network.CreateUsrRes;
 import com.mdcs.shared.models.auth.Network.ValidateUsrReq;
@@ -62,7 +62,7 @@ public class Register{
     private ProtoMet server;
     private Stream stream;
     private State state;
-    private Accounts user;
+    private Account user;
     private Callbacks.Register callbacks;
 
     protected void validateUsr()
@@ -323,14 +323,14 @@ public class Register{
         this.stream = stream;
         this.state = state;
 
-        this.user = new Accounts();
+        this.user = new Account();
     }
 
     public Register(
         ProtoMet server,
         Stream stream,
         State state,
-        Accounts user
+        Account user
     ){
         this.server = server;
         this.stream = stream;

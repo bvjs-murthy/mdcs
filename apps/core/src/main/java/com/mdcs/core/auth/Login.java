@@ -10,8 +10,8 @@ import com.mdcs.core.Stream.AuthAct;
 import com.mdcs.core.Stream.Message;
 import com.mdcs.core.Stream.Response;
 import com.mdcs.shared.fileio.FileIO;
-import com.mdcs.shared.fileio.DataClasses.Accounts;
-import com.mdcs.shared.fileio.DataClasses.Device;
+import com.mdcs.shared.fileio.DTO.Account;
+import com.mdcs.shared.fileio.DTO.Device;
 import com.mdcs.shared.models.State;
 import com.mdcs.shared.models.State.AuthState;
 import com.mdcs.shared.models.auth.Network.LoginReq;
@@ -23,7 +23,7 @@ public class Login{
     private Stream stream;
     private Callbacks.Login callbacks;
     private State state;
-    private Accounts user;
+    private Account user;
     private Device device;
 
     private void getCallbacks()
@@ -218,7 +218,7 @@ public class Login{
          * whether the user intends to login to another account or is logging in because of expired
          * auth tokens.
          */
-        this.user = new Accounts();
+        this.user = new Account();
 
         /**
          * For device data, read the file first and if the file doesn't exist or throwing some error

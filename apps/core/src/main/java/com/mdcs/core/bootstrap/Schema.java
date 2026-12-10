@@ -11,7 +11,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.mdcs.core.Stream;
 import com.mdcs.shared.fileio.FileIO;
-import com.mdcs.shared.fileio.DataClasses.*;
+import com.mdcs.shared.fileio.DTO.*;
 import com.mdcs.shared.models.Report;
 import com.mdcs.shared.models.Report.AppState;
 
@@ -23,16 +23,16 @@ default files in case of failure
 public class Schema implements Runnable{
     private Stream stream;
     private Report report;
-    private Map<Class<? extends HasPath>, List<FieldRules>> rules;
+    private Map<Class<? extends Template>, List<FieldRules>> rules;
 
-    private <Template extends HasPath> boolean recover(Class<Template> template){
+    private <T extends Template> boolean recover(Class<T> template){
         // Will be implemented later
         
         return false;
     }
 
-    private <Template extends HasPath> boolean validSchema(
-        Class<Template> template, 
+    private <T extends Template> boolean validSchema(
+        Class<T> template, 
         ObjectNode node
     ){
         boolean valid = true;
@@ -77,11 +77,13 @@ public class Schema implements Runnable{
         And a file's format is invalid if it can't be parsed into the template DTO (invalid JSON)
         */
 
-        for (Class<? extends HasPath> template : this.rules.keySet()){
+        for (Class<? extends Template> template : this.rules.keySet()){
             String tem_name = template.getSimpleName();
 
             try{
                 JsonNode raw = FileIO.getJsonNode(template);
+                // Will be replaced as, FileIO reads and parses file, return FileContent object
+                // (Abstracted accross JSON, CONF, BIN)
 
                 if (raw == null || !raw.isObject()) throw new IOException();
 
@@ -97,14 +99,13 @@ public class Schema implements Runnable{
                         FileIO.writeJsonNode(template, node);
                         
                         this.stream.log(
-                            this, "ERROR", "Defaulted invalid file content for " + tem_name
+                            this, "INFO", "Defaulted invalid file content for " + tem_name
                         );
                     } catch (Exception e){
                         // Failed to write file. Stop application startup
 
                         this.stream.log(
-                            this, "CRITICAL", 
-                            "Failed to default invalid file, " + tem_name
+                            this, "CRITICAL", "Failed to default invalid file, " + tem_name
                         );
 
                         this.report.setAppState(AppState.TERMINATE);
@@ -146,28 +147,26 @@ public class Schema implements Runnable{
 
     private void fieldRules(){
         /*
-        Initially, we will get the classes which implement HasPath interface, that means, the
+        Initially, we will get the classes which implement Template interface, that means, the
         classes which are file templates.
 
         For each such class, we create field rules object, skipping static fields (which doesn't
         include 'path')
         */
         
-        List<Class<? extends HasPath>> templates = List.of(
-            Accounts.class,
+        List<Class<? extends Template>> templates = List.of(
+            Account.class,
             Device.class,
-            ModulePaths.class,
-            Configs.class,
+            Modules.class,
+            Config.class,
             Data.class,
             Plugins.class,
             Cikey.class
         );
-
-        // Non JSON files are also possible here like that Cikey file.
        
-        for (Class<? extends HasPath> template : templates){
+        for (Class<? extends Template> template : templates){
 
-            if (!HasPath.class.isAssignableFrom(template)) continue;
+            if (!Template.class.isAssignableFrom(template)) continue;
 
             this.rules.put(template, new ArrayList<>());
             Field fields[] = template.getDeclaredFields();
@@ -191,7 +190,7 @@ public class Schema implements Runnable{
         this.stream.log(this, "INFO", "Validating file system schema and format...");
         
         // Makes sure directories exist already
-        FileIO.createAppFileDirs();
+        FileIO.makedirs();
 
         // Set field rules for each file template
         this.fieldRules();
