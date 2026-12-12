@@ -76,7 +76,7 @@ public class Register{
         ValidateUsrReq message = new ValidateUsrReq();
 
         message.body = new ValidateUsrReq.Body(
-            this.user.user_id, 
+            this.user.userid, 
             this.user.email, 
             otp
         );
@@ -129,8 +129,8 @@ public class Register{
             return;
         }
 
-        this.user.auth_token = TokCipher.encrypt(payload.body.auth_tok);
-        this.user.refresh_token = TokCipher.encrypt(payload.body.refresh_tok);
+        this.user.authtok = TokCipher.encrypt(payload.body.auth_tok);
+        this.user.refreshtok = TokCipher.encrypt(payload.body.refresh_tok);
         
         this.stream.log(
             this, "INFO", 
@@ -207,7 +207,7 @@ public class Register{
             return;
         }
 
-        this.user.user_id = payload.body.user_id;
+        this.user.userid = payload.body.user_id;
         
         this.stream.log(this, "INFO", "Account creation completed with no issues.");
     }

@@ -31,11 +31,11 @@ public class DTO{
         ).toString();
 
         public String
-            user_id,
+            userid,
             username,
             email,
-            auth_token,
-            refresh_token;
+            authtok,
+            refreshtok;
 
         public boolean logged_in;
 
@@ -43,11 +43,11 @@ public class DTO{
         public String getFormat(){ return "TEXT"; }
 
         public Account(String details[]){
-            this.user_id = details[0];
+            this.userid = details[0];
             this.username = details[1];
             this.email = details[2];
-            this.auth_token = details[3];
-            this.refresh_token = details[4];
+            this.authtok = details[3];
+            this.refreshtok = details[4];
             this.logged_in = details[5].equals("true");
         }
 

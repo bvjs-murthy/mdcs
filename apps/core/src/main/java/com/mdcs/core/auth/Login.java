@@ -112,7 +112,7 @@ public class Login{
             return;
         }
 
-        this.user.user_id = payload.body.user_id;
+        this.user.userid = payload.body.user_id;
         this.user.username = payload.body.username;
 
         if (payload.body.phase.equals("UNVERIFIED")){
@@ -157,8 +157,8 @@ public class Login{
             if (this.state.get() != AuthState.SUCCESS) return;
         }
 
-        this.user.auth_token = payload.body.auth_tok;
-        this.user.refresh_token = payload.body.refresh_tok;
+        this.user.authtok = payload.body.auth_tok;
+        this.user.refreshtok = payload.body.refresh_tok;
 
         this.stream.log(this, "INFO", "Login workflow completed with no issues.");
     }

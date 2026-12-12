@@ -58,10 +58,10 @@ public class UserState {
         // If any of the below important fields are empty, that means, this is the first run of
         // the application on current device.
         if (
-            (acc.user_id == null || acc.user_id.isEmpty())
+            (acc.userid == null || acc.userid.isEmpty())
             || (acc.username == null || acc.username.isEmpty())
             || (acc.email == null || acc.email.isEmpty())
-            || (acc.auth_token == null || acc.auth_token.isEmpty())
+            || (acc.authtok == null || acc.authtok.isEmpty())
         ) return "LOGGED_OUT";
 
         return "LOGGED_IN";
