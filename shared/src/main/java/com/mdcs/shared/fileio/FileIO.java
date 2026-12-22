@@ -1,111 +1,83 @@
 package com.mdcs.shared.fileio;
 
-import static com.fasterxml.jackson.databind.SerializationFeature.INDENT_OUTPUT;
-
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import com.mdcs.shared.utils.SysUtils;
 
-public class FileIO{
+/**
+ * Just an interface to handle file read and write operations.
+ * 
+ * IO can be divided into 2 categories depending on the file. If the file is a Template (i.e., a
+ * MDCS application file), then it is handled through the template object. In other cases, it is
+ * treated as simple file.
+ */
 
-        // Possible file types are, JSON, CONF, BIN
+public class FileIO {
 
-    private static ObjectMapper mapper = new ObjectMapper().enable(INDENT_OUTPUT);
+    /**
+     * Data is read as byte[] and wrote to file as byte[] in this class. It was intentional.
+     * This will make the responsibiity of this class to just read and write data, but not to
+     * handle castings.
+     * 
+     * In future, possibly we might end up adding another method to read and write binary data
+     * for images, pdf etc.
+     */
 
-    // To convert an Object to JSON format
-    public static String toJson(Object object)
-    throws JsonProcessingException{ return mapper.writeValueAsString(object); }
+    /**
+     * File IO for Template files.
+     */
+    
+    public static class Template{
 
-    // To convert a JSON String to an Object
-    public static <F> F toObject(String string, Class<F> clazz)
-    throws JsonProcessingException{ return mapper.readValue(string, clazz); }
+        public <T extends DTO.Template<T>> void read(T tem)
+        throws IOException{
+            Path path = Paths.get(tem.getPath()); // throws InvalidPathException
 
-    // Does the file exists?
-    public static <F> boolean exists(Class<F> file)
-    throws IllegalAccessException, NoSuchFieldException{
-        Field path_field = file.getDeclaredField("path");
-        path_field.setAccessible(true);
-        String path = (String) path_field.get(null);
+            if (!Files.exists(path))
+                throw new FileNotFoundException("File '" + path.getFileName() + "' not found");
 
-        return Files.exists(Paths.get(path));
-    }
+            tem.getSerpar().parse(Files.readAllBytes(path), tem);
+        }
 
-    // For reading files into objects
-    // Required object properties: file.path (expected to exist)
-    public static <F> F fileRead(Class<F> file) 
-    throws IOException, NoSuchFieldException, IllegalAccessException{
-        Field path_field = file.getDeclaredField("path");
-        path_field.setAccessible(true);
-        String path = (String) path_field.get(null);
+        public <T extends DTO.Template<T>> void write(T tem)
+        throws IOException{
+            Path path = Paths.get(tem.getPath());
+            Files.write(path, tem.getSerpar().serialize(tem));
+        }
 
-        return mapper.readValue(new File(path), file);
-    }
-
-    // General reader
-    public static String fileRead(String path) 
-    throws IOException{ return Files.readString(Path.of(path)); }
-
-    // For writing from generics
-    public static <T extends DTO.Template> void createAndWrite(Class<T> file)
-    throws ReflectiveOperationException, IOException{
-        T obj = file.getDeclaredConstructor().newInstance();
-        fileWrite(obj);
-    }
-
-    // For writing files from objects
-    // Required object properties: file.path (expected to exist)
-    public static <T extends DTO.Template> void fileWrite(T file)
-    throws IOException{
-        String path = file.getPath();
-        mapper.writeValue(new File(path), file);
-    }
-
-    // General writer (methods: append, write)
-    public static void fileWrite(String path, String content, String method)
-    throws IOException{
-
-        if (method.equals("append")){
-            Files.writeString(
-                Path.of(path), 
-                content, 
-                StandardOpenOption.CREATE, StandardOpenOption.APPEND
-            );
-        } else{
-            Files.writeString(Path.of(path), content, StandardOpenOption.CREATE);
+        public <T extends DTO.Template<T>> boolean exists(T tem){
+            return Files.exists(Paths.get(tem.getPath()));
         }
     }
 
-    // To get JsonNode
-    public static <F> JsonNode getJsonNode(Class<F> file)
-    throws NoSuchFieldException, IllegalAccessException, IOException{
-        Field path_field = file.getDeclaredField("path");
-        path_field.setAccessible(true);
-        String path = (String) path_field.get(null);
+    /**
+     * File IO for simple (any) files.
+     */
+
+    public static class Simple{
         
-        return mapper.readTree(new File(path));
-    }
+        public byte[] read(String p)
+        throws IOException{
+            Path path = Paths.get(p); // throws InvalidPathException
 
-    // Get file as class object from JsonNode
-    public static <F> F getTreeValue(Class<F> file, JsonNode node)
-    throws JsonProcessingException{ return mapper.treeToValue(node, file); }
+            if (!Files.exists(path))
+                throw new FileNotFoundException("File '" + path.getFileName() + "' not found");
 
-    // Write to file from ObjectNode
-    public static <F> void writeJsonNode(Class<F> file, ObjectNode node)
-    throws Exception{
-        Field path_field = file.getDeclaredField("path");
-        path_field.setAccessible(true);
-        String path = (String) path_field.get(null);
+            return Files.readAllBytes(path);
+        }
 
-        mapper.writerWithDefaultPrettyPrinter().writeValue(new File(path), node);
+        public void write(String p, byte[] content)
+        throws IOException{
+            Path path = Paths.get(p);
+            Files.write(path, content);
+        }
+
+        public boolean exists(String path){ return Files.exists(Paths.get(path)); }
     }
 
     public static void makedirs(){

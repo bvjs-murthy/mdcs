@@ -54,7 +54,7 @@ public class Serpar {
         }
     }
     
-    public static interface Parser<Template>{
+    public static interface TypeSerpar<Template>{
         
         /**
          * Parsing requires a Template object to be passed, which will be updated with the parsed
@@ -68,7 +68,7 @@ public class Serpar {
     /**
      * JSON file serpar for the given template.
      */
-    public static class Json<Template> implements Parser<Template>{
+    public static class Json<Template> implements TypeSerpar<Template>{
         private ObjectMapper mapper = new ObjectMapper().enable(INDENT_OUTPUT);
 
         /**
@@ -92,7 +92,7 @@ public class Serpar {
     /**
      * CONF file serpar for the given template.
      */
-    public static class Conf<Template> implements Parser<Template>{
+    public static class Conf<Template> implements TypeSerpar<Template>{
         
         /**
          * Go through the code, u'll get it.
@@ -170,7 +170,7 @@ public class Serpar {
      * Bins is short for Bin - String. It includes parsing of binary data into a single string and
      * serializing of the string back into binary data.
      */
-    public static class Bins<Template> implements Parser<Template>{
+    public static class Bins<Template> implements TypeSerpar<Template>{
 
         @Override
         public void parse(byte[] data, Template tem)
@@ -252,7 +252,7 @@ public class Serpar {
      * Binc is short for Bin - Collection. It includes parsing of binary data into a collection of
      * values and serializing of the collection back into binary data.
      */
-    public static class Binc<Template> implements Parser<Template>{
+    public static class Binc<Template> implements TypeSerpar<Template>{
 
         @Override
         public void parse(byte[] data, Template tem)

@@ -19,28 +19,22 @@ public class DTO{
         }
     }
 
-    public interface Template{
+    protected interface Template<T extends Template<T>>{
         String getPath();
-        String getFormat();
+        Serpar.TypeSerpar<T> getSerpar();
     }
 
-    public static class Account implements Template{   
+    public static class Account implements Template<Account>{   
 
         private static final String path = Paths.get(
             SysUtils.getDataDir(), "entity", "account.conf"
         ).toString();
 
-        public String
-            userid,
-            username,
-            email,
-            authtok,
-            refreshtok;
-
+        public String userid, username, email, authtok, refreshtok;
         public boolean logged_in;
 
         public String getPath(){ return path; }
-        public String getFormat(){ return "TEXT"; }
+        public Serpar.TypeSerpar<Account> getSerpar(){ return new Serpar.Conf<Account>(); }
 
         public Account(String details[]){
             this.userid = details[0];
@@ -54,20 +48,16 @@ public class DTO{
         public Account(){}
     }
 
-    public static class Device implements Template{
+    public static class Device implements Template<Device>{
 
         private static final String path = Paths.get(
             SysUtils.getDataDir(), "entity", "device.conf"
         ).toString();
 
-        public String
-            device_id,
-            device_name,
-            workspace_id,
-            workspace_name;
+        public String device_id, device_name, workspace_id, workspace_name;
 
         public String getPath(){ return path; }
-        public String getFormat(){ return "TEXT"; }
+        public Serpar.TypeSerpar<Device> getSerpar(){ return new Serpar.Conf<Device>(); }
 
         public Device(String details[]){
             this.device_id = details[0];
@@ -79,7 +69,7 @@ public class DTO{
         public Device(){}
     }
 
-    public static class Config implements Template{
+    public static class Config implements Template<Config>{
 
         private static final String path = Paths.get(
             SysUtils.getDataDir(), "app", "config.json"
@@ -87,32 +77,24 @@ public class DTO{
 
         @JsonIgnore
         public String getPath(){ return path; }
-        public String getFormat(){ return "JSON"; }
+        public Serpar.TypeSerpar<Config> getSerpar(){ return new Serpar.Json<Config>(); }
 
         // Just a place holder, this will be update during UI modules
         public String temp_field;
     }
 
-    public static class Modules implements Template{
+    public static class Modules implements Template<Modules>{
 
         private static final String path = Paths.get(
             SysUtils.getDataDir(), "app", "module.conf"
         ).toString();
 
-        public String
-            clipboard,
-            fileshare,
-            foldersync,
-            protocols,
-            app_access,
-            schedule,
-            host,
-            client,
-            mesh;
+        public String clipboard, fileshare, foldersync, protocols, app_access, schedule, host;
+        public String client, mesh;
 
         @JsonIgnore
         public String getPath(){ return path; }
-        public String getFormat(){ return "TEXT"; }
+        public Serpar.TypeSerpar<Modules> getSerpar(){ return new Serpar.Conf<Modules>(); }
 
         public Modules(String details[]){
             this.clipboard = details[0];
@@ -129,14 +111,14 @@ public class DTO{
         public Modules(){}
     }
 
-    public static class Data implements Template{
+    public static class Data implements Template<Data>{
 
         private static final String path = Paths.get(
             SysUtils.getDataDir(), "app", "data.conf"
         ).toString();
 
         public String getPath(){ return path; }
-        public String getFormat(){ return "TEXT"; }
+        public Serpar.TypeSerpar<Data> getSerpar(){ return new Serpar.Conf<Data>(); }
 
         // Just a place holder, this will be update during later modules/services/plugins
         public String temp_field;
@@ -149,7 +131,7 @@ public class DTO{
         public boolean compatible;
     }
 
-    public static class Plugins implements Template{
+    public static class Plugins implements Template<Plugins>{
 
         private static final String path = Paths.get(
             SysUtils.getDataDir(), "plugin", "installed.json"
@@ -157,20 +139,20 @@ public class DTO{
 
         @JsonIgnore
         public String getPath(){ return path; }
-        public String getFormat(){ return "JSON"; }
+        public Serpar.TypeSerpar<Plugins> getSerpar(){ return new Serpar.Json<Plugins>(); }
 
         // plugin name -> Plugin
         public Map<String, Plugin> plugins = new HashMap<>();
     }
 
-    public static class Cikey implements Template{
+    public static class Cikey implements Template<Cikey>{
 
         private static final String path = Paths.get(
             SysUtils.getDataDir(), "secret", "cikey"
         ).toString();
         
         public String getPath(){ return path; }
-        public String getFormat(){ return "TEXT"; }
+        public Serpar.TypeSerpar<Cikey> getSerpar(){ return new Serpar.Bins<Cikey>(); } 
 
         public static String getCiPath(){ return path; }
     }
