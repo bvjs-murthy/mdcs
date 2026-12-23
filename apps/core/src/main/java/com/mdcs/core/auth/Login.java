@@ -9,9 +9,9 @@ import com.mdcs.core.Stream;
 import com.mdcs.core.Stream.AuthAct;
 import com.mdcs.core.Stream.Message;
 import com.mdcs.core.Stream.Response;
-import com.mdcs.shared.fileio.FileIO;
-import com.mdcs.shared.fileio.DTO.Account;
-import com.mdcs.shared.fileio.DTO.Device;
+import com.mdcs.shared.file.IO;
+import com.mdcs.shared.file.DTO.Account;
+import com.mdcs.shared.file.DTO.Device;
 import com.mdcs.shared.models.State;
 import com.mdcs.shared.models.State.AuthState;
 import com.mdcs.shared.models.auth.Network.LoginReq;
@@ -40,7 +40,7 @@ public class Login{
                 new Message(AuthAct.LOGIN, null, "")
             );
 
-            this.callbacks = FileIO.toObject(
+            this.callbacks = IO.Utils.toObject(
                 promise.get().getPayload(),
                 Callbacks.Login.class
             );
@@ -91,7 +91,7 @@ public class Login{
 
         LoginRes payload;
 
-        try{ payload = FileIO.toObject(res.body().toString(), LoginRes.class); }
+        try{ payload = IO.Utils.toObject(res.body().toString(), LoginRes.class); }
         catch (IOException e){
             throw new IOException("Failed to parse response object.");
         }
@@ -191,7 +191,7 @@ public class Login{
             this.state.set(AuthState.TERMINATE);
         } finally{
             
-            try { FileIO.fileWrite(this.user); }
+            try { IO.Template.write(this.user); }
             catch (IOException e){
                 /*
                 User is signed in but we can't persist the data for the next time. In such cases,
@@ -229,7 +229,7 @@ public class Login{
          * the account, we will trigger the enrollment process.
         */
         try{
-            this.device = FileIO.fileRead(Device.class);
+            IO.Template.read(this.device = new Device());
         } catch (Exception e){
             this.device = new Device();
         }

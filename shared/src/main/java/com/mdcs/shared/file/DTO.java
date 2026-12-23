@@ -1,4 +1,4 @@
-package com.mdcs.shared.fileio;
+package com.mdcs.shared.file;
 
 import java.nio.file.Paths;
 import java.util.HashMap;
@@ -19,7 +19,7 @@ public class DTO{
         }
     }
 
-    protected interface Template<T extends Template<T>>{
+    public interface Template<T extends Template<T>>{
         String getPath();
         Serpar.TypeSerpar<T> getSerpar();
     }
@@ -150,6 +150,8 @@ public class DTO{
         private static final String path = Paths.get(
             SysUtils.getDataDir(), "secret", "cikey"
         ).toString();
+
+        public String cikey;
         
         public String getPath(){ return path; }
         public Serpar.TypeSerpar<Cikey> getSerpar(){ return new Serpar.Bins<Cikey>(); } 

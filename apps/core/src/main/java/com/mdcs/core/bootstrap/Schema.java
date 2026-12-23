@@ -10,8 +10,8 @@ import java.util.Map;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.mdcs.core.Stream;
-import com.mdcs.shared.fileio.FileIO;
-import com.mdcs.shared.fileio.DTO.*;
+import com.mdcs.shared.file.IO;
+import com.mdcs.shared.file.DTO.*;
 import com.mdcs.shared.models.Report;
 import com.mdcs.shared.models.Report.AppState;
 
@@ -81,7 +81,7 @@ public class Schema implements Runnable{
             String tem_name = template.getSimpleName();
 
             try{
-                JsonNode raw = FileIO.getJsonNode(template);
+                JsonNode raw = IO.getJsonNode(template);
                 // Will be replaced as, FileIO reads and parses file, return FileContent object
                 // (Abstracted accross JSON, CONF, BIN)
 
@@ -96,7 +96,7 @@ public class Schema implements Runnable{
                         // node would be updated if schema is invalid. So we need to write those
                         // updates back into the file
 
-                        FileIO.writeJsonNode(template, node);
+                        IO.writeJsonNode(template, node);
                         
                         this.stream.log(
                             this, "INFO", "Defaulted invalid file content for " + tem_name
@@ -124,7 +124,7 @@ public class Schema implements Runnable{
                     // Recovery failed. Create default files
                     
                     try{
-                        FileIO.createAndWrite(template);
+                        IO.createAndWrite(template);
                         this.stream.log(this, "INFO", "Created default file for " + tem_name);
                     } catch (Exception f){
                         // Failed to write defaults. Stop application startup
@@ -190,7 +190,7 @@ public class Schema implements Runnable{
         this.stream.log(this, "INFO", "Validating file system schema and format...");
         
         // Makes sure directories exist already
-        FileIO.makedirs();
+        IO.Utils.makedirs();
 
         // Set field rules for each file template
         this.fieldRules();

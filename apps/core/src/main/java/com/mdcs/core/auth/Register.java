@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.net.http.HttpResponse;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
+import com.mdcs.shared.file.IO;
+import com.mdcs.shared.file.DTO.Account;
 import com.mdcs.shared.models.State;
 import com.mdcs.shared.models.State.AuthState;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -11,8 +13,6 @@ import com.mdcs.core.Stream;
 import com.mdcs.core.Stream.AuthAct;
 import com.mdcs.core.Stream.Message;
 import com.mdcs.core.Stream.Response;
-import com.mdcs.shared.fileio.FileIO;
-import com.mdcs.shared.fileio.DTO.Account;
 import com.mdcs.shared.models.auth.Network.CreateUsrReq;
 import com.mdcs.shared.models.auth.Network.CreateUsrRes;
 import com.mdcs.shared.models.auth.Network.ValidateUsrReq;
@@ -101,7 +101,7 @@ public class Register{
 
         ValidateUsrRes payload;
         try {
-            payload = FileIO.toObject(
+            payload = IO.Utils.toObject(
                 res.body().toString(),
                 ValidateUsrRes.class
             );
@@ -187,7 +187,7 @@ public class Register{
             return;
         }
 
-        CreateUsrRes payload = FileIO.toObject(res.body().toString(), CreateUsrRes.class);
+        CreateUsrRes payload = IO.Utils.toObject(res.body().toString(), CreateUsrRes.class);
 
         if (!payload.status){
             /*
@@ -226,7 +226,7 @@ public class Register{
                 new Message(AuthAct.REGISTER, null, "")
             );
             
-            this.callbacks = FileIO.toObject(
+            this.callbacks = IO.Utils.toObject(
                 promise.get().getPayload(),
                 Callbacks.Register.class
             );
@@ -294,7 +294,7 @@ public class Register{
         } finally{
             
             try {
-                FileIO.fileWrite(this.user);
+                IO.Template.write(this.user);
             } catch (Exception e) {
                 /*
                 User is signed in but we can't persist the data for the next time. In such cases,

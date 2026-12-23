@@ -5,6 +5,9 @@ import java.net.http.HttpResponse;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
+
+import com.mdcs.shared.file.DTO;
+import com.mdcs.shared.file.IO;
 import com.mdcs.shared.models.Report;
 import com.mdcs.shared.models.Report.AppState;
 import com.mdcs.shared.models.bootstrap.Network;
@@ -14,8 +17,6 @@ import com.mdcs.shared.network.ProtoMet;
 import com.mdcs.core.Stream;
 import com.mdcs.core.Stream.Message;
 import com.mdcs.core.Stream.UpdateAct;
-import com.mdcs.shared.fileio.DTO;
-import com.mdcs.shared.fileio.FileIO;
 
 /*
 Validates version format, checks for update and plugin compatibilty between plugins and
@@ -75,7 +76,7 @@ public class Version implements Runnable{
         }
         
         try{
-            FileIO.fileWrite(this.plugins);
+            IO.Template.write(this.plugins);
         } catch (Exception e){
             /*
             When can't write the plugin compatibility back to file, can't say if that plugin is
@@ -165,7 +166,7 @@ public class Version implements Runnable{
         
         try{
             // Data as written by local plugins available on user device
-            this.plugins = FileIO.fileRead(DTO.Plugins.class);
+            IO.Template.read(this.plugins);
             Map<String, DTO.Plugin> plg_data;
 
             if ((plg_data = this.plugins.plugins) == null) plg_data = new HashMap<>();
@@ -186,7 +187,7 @@ public class Version implements Runnable{
 
             // Need implementation to handle internal errors
             
-            this.ver_meta = FileIO.toObject(res.body(), Network.UpdRes.class);
+            this.ver_meta = IO.Utils.toObject(res.body(), Network.UpdRes.class);
         } catch (IOException e){
             /*
             Means, failed to write/read from a file (user/environment related issue). In this case

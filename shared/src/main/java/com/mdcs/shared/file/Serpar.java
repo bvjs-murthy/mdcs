@@ -1,6 +1,4 @@
-package com.mdcs.shared.fileio;
-
-import static com.fasterxml.jackson.databind.SerializationFeature.INDENT_OUTPUT;
+package com.mdcs.shared.file;
 
 import java.io.IOException;
 import java.lang.reflect.Array;
@@ -14,7 +12,6 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * There can be 3 different types of file formats: JSON, CONF and BIN; written by MDCS. This class
@@ -69,7 +66,6 @@ public class Serpar {
      * JSON file serpar for the given template.
      */
     public static class Json<Template> implements TypeSerpar<Template>{
-        private ObjectMapper mapper = new ObjectMapper().enable(INDENT_OUTPUT);
 
         /**
          * Expects the template object to have public fields that match the keys in the JSON data.
@@ -79,14 +75,14 @@ public class Serpar {
          */
         @Override
         public void parse(byte[] data, Template tem)
-        throws IOException{ this.mapper.readerForUpdating(tem).readValue(data); }
+        throws IOException{ IO.Utils.toObject(new String(data, StandardCharsets.UTF_8), tem); }
 
         /**
          * Serializes the given template object into a JSON byte array.
          */
         @Override
         public byte[] serialize(Template tem)
-        throws IOException{ return this.mapper.writeValueAsBytes(tem); }
+        throws IOException{ return IO.Utils.toJson(tem).getBytes(StandardCharsets.UTF_8); }
     }
 
     /**

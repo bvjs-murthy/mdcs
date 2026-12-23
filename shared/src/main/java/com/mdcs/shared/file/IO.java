@@ -1,4 +1,4 @@
-package com.mdcs.shared.fileio;
+package com.mdcs.shared.file;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -6,7 +6,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdcs.shared.utils.SysUtils;
 
 /**
@@ -17,7 +18,7 @@ import com.mdcs.shared.utils.SysUtils;
  * treated as simple file.
  */
 
-public class FileIO {
+public class IO {
 
     /**
      * Data is read as byte[] and wrote to file as byte[] in this class. It was intentional.
@@ -34,7 +35,7 @@ public class FileIO {
     
     public static class Template{
 
-        public <T extends DTO.Template<T>> void read(T tem)
+        public static <T extends DTO.Template<T>> void read(T tem)
         throws IOException{
             Path path = Paths.get(tem.getPath()); // throws InvalidPathException
 
@@ -44,13 +45,13 @@ public class FileIO {
             tem.getSerpar().parse(Files.readAllBytes(path), tem);
         }
 
-        public <T extends DTO.Template<T>> void write(T tem)
+        public static <T extends DTO.Template<T>> void write(T tem)
         throws IOException{
             Path path = Paths.get(tem.getPath());
             Files.write(path, tem.getSerpar().serialize(tem));
         }
 
-        public <T extends DTO.Template<T>> boolean exists(T tem){
+        public static <T extends DTO.Template<T>> boolean exists(T tem){
             return Files.exists(Paths.get(tem.getPath()));
         }
     }
@@ -61,7 +62,7 @@ public class FileIO {
 
     public static class Simple{
         
-        public byte[] read(String p)
+        public static byte[] read(String p)
         throws IOException{
             Path path = Paths.get(p); // throws InvalidPathException
 
@@ -71,22 +72,35 @@ public class FileIO {
             return Files.readAllBytes(path);
         }
 
-        public void write(String p, byte[] content)
+        public static void write(String p, byte[] content)
         throws IOException{
             Path path = Paths.get(p);
             Files.write(path, content);
         }
 
-        public boolean exists(String path){ return Files.exists(Paths.get(path)); }
+        public static boolean exists(String path){ return Files.exists(Paths.get(path)); }
     }
 
-    public static void makedirs(){
-        String app_dir = SysUtils.getDataDir();
+    public static class Utils{
+        private static final ObjectMapper mapper = new ObjectMapper();
 
-        new File(app_dir, "app").mkdirs();
-        new File(app_dir, "entity").mkdirs();
-        new File(app_dir, "log").mkdirs();
-        new File(app_dir, "plugin").mkdir();
-        new File(app_dir, "secret").mkdir();
+        public static void makedirs(){
+            String app_dir = SysUtils.getDataDir();
+
+            new File(app_dir, "app").mkdirs();
+            new File(app_dir, "entity").mkdirs();
+            new File(app_dir, "log").mkdirs();
+            new File(app_dir, "plugin").mkdir();
+            new File(app_dir, "secret").mkdir();
+        }
+
+        public static String toJson(Object obj)
+        throws JsonProcessingException{ return mapper.writeValueAsString(obj); }
+
+        public static <F> void toObject(String str, F obj)
+        throws JsonProcessingException{ mapper.readerForUpdating(obj).readValue(str); }
+
+        public static <F> F toObject(String str, Class<F> clazz)
+        throws JsonProcessingException{ return mapper.readValue(str, clazz); }
     }
 }

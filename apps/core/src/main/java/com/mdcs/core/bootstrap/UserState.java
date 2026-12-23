@@ -1,9 +1,10 @@
 package com.mdcs.core.bootstrap;
 
 import java.io.IOException;
-import com.mdcs.shared.fileio.FileIO;
+
 import com.mdcs.core.Stream;
-import com.mdcs.shared.fileio.DTO.Account;
+import com.mdcs.shared.file.IO;
+import com.mdcs.shared.file.DTO.Account;
 
 /*
 Determines the user state: 
@@ -31,7 +32,7 @@ public class UserState {
         */
 
         try{
-            Account acc = FileIO.fileRead(Account.class);
+            Account acc = new Account(); IO.Template.read(acc);
 
             return acc;
         } catch (IOException e){

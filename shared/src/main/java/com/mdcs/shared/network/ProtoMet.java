@@ -7,7 +7,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Properties;
 
-import com.mdcs.shared.fileio.FileIO;
+import com.mdcs.shared.file.IO;
 import com.mdcs.shared.models.network.Http.Request;
 
 /**
@@ -28,7 +28,7 @@ public class ProtoMet {
         HttpRequest req = HttpRequest.newBuilder()
             .uri(URI.create(this.url_base + message.endpoint))
             .headers(message.headers)
-            .POST(HttpRequest.BodyPublishers.ofString(FileIO.toJson(message.body)))
+            .POST(HttpRequest.BodyPublishers.ofString(IO.Utils.toJson(message.body)))
             .build();
 
         HttpResponse<String> res = this.client.send(req, HttpResponse.BodyHandlers.ofString());

@@ -4,13 +4,13 @@ import java.io.IOException;
 import java.net.http.HttpResponse;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
-import com.mdcs.shared.fileio.FileIO;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.mdcs.core.Stream;
 import com.mdcs.core.Stream.AuthAct;
 import com.mdcs.core.Stream.Message;
 import com.mdcs.core.Stream.Response;
-import com.mdcs.shared.fileio.DTO.Device;
+import com.mdcs.shared.file.IO;
+import com.mdcs.shared.file.DTO.Device;
 import com.mdcs.shared.models.State;
 import com.mdcs.shared.models.State.AuthState;
 import com.mdcs.shared.models.auth.Network.EnrollFirReq;
@@ -42,7 +42,7 @@ public class Enroll{
         try {
             promise = this.stream.request(new Message(action, null, ""));
             
-            this.callbacks = FileIO.toObject(
+            this.callbacks = IO.Utils.toObject(
                 promise.get().getPayload(),
                 Callbacks.Enroll.class
             );
@@ -81,7 +81,7 @@ public class Enroll{
             return;
         }
 
-        EnrollRes payload = FileIO.toObject(res.body().toString(), EnrollRes.class);
+        EnrollRes payload = IO.Utils.toObject(res.body().toString(), EnrollRes.class);
 
         if (!payload.status){
             // Device enrollment failed due to user / environment related issue
@@ -100,8 +100,7 @@ public class Enroll{
         this.device.workspace_id = payload.body.workspace_id;
 
         this.stream.log(this, "INFO", log);
-        
-        FileIO.fileWrite(this.device);
+        IO.Template.write(this.device);
     }
 
     /**
@@ -207,7 +206,7 @@ public class Enroll{
          * the account, we will trigger the enrollment process.
         */
         try{
-            this.device = FileIO.fileRead(Device.class);
+            IO.Template.read(this.device = new Device());
         } catch (Exception e){
             this.device = new Device();
         }

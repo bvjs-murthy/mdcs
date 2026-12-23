@@ -7,8 +7,8 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
-import com.mdcs.shared.fileio.DTO;
-import com.mdcs.shared.fileio.FileIO;
+import com.mdcs.shared.file.DTO;
+import com.mdcs.shared.file.IO;
 
 public class KeyManager {
     
@@ -25,7 +25,9 @@ public class KeyManager {
 
     public static SecretKey getKey()
     throws IOException{
-        String cikey = FileIO.fileRead(DTO.Cikey.getCiPath());
+        DTO.Cikey cikey_obj = new DTO.Cikey();
+        IO.Template.read(cikey_obj);
+        String cikey = cikey_obj.cikey;
 
         if (cikey != null && !cikey.isEmpty()){
             byte[] decoded_key = Base64.getDecoder().decode(cikey);
@@ -35,9 +37,9 @@ public class KeyManager {
         SecretKey secret_key = generateKey();
 
         byte[] key_bytes = secret_key.getEncoded();
-        String encoded_key = Base64.getEncoder().encodeToString(key_bytes);
+        cikey_obj.cikey = Base64.getEncoder().encodeToString(key_bytes);
 
-        FileIO.fileWrite(DTO.Cikey.getCiPath(), encoded_key, "_");
+        IO.Template.write(cikey_obj);
 
         return secret_key;
     }
