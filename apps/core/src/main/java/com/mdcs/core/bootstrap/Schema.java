@@ -1,222 +1,133 @@
 package com.mdcs.core.bootstrap;
 
 import java.io.IOException;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.mdcs.core.Stream;
+import com.mdcs.shared.file.DTO;
 import com.mdcs.shared.file.IO;
-import com.mdcs.shared.file.DTO.*;
 import com.mdcs.shared.models.Report;
 import com.mdcs.shared.models.Report.AppState;
 
-/*
-Validates schema and format of the application files, tries recovery or attempts backup or creates
-default files in case of failure
-*/
+/**
+ * Wrapper for template classes implementing DTO.Template.
+ */
+
+class TemplateRef<T extends DTO.Template<T>>{
+
+    /**
+     * Within this class, generic type of template is preserved as T. For the outside
+     * implementations, it can be a wildcard.
+     */
+
+    private Class<T> template;
+    private T temobj;
+
+    protected void create()
+    throws ReflectiveOperationException{
+        this.temobj = this.template.getDeclaredConstructor().newInstance();
+    }
+
+    protected T get(){ return this.temobj; }
+
+    protected void read()
+    throws IOException{ IO.Template.read(this.temobj); }
+
+    protected void write()
+    throws IOException{ IO.Template.write(this.temobj); }
+
+    protected String name(){ return this.template.getName(); }
+
+    protected TemplateRef(Class<T> template){ this.template = template; }
+}
 
 public class Schema implements Runnable{
     private Stream stream;
     private Report report;
-    private Map<Class<? extends Template>, List<FieldRules>> rules;
 
-    private <T extends Template> boolean recover(Class<T> template){
-        // Will be implemented later
-        
-        return false;
-    }
+    /**
+     * Template classes implementing DTO.Template<>. Note that this list can grow as more template
+     * files are implemented.
+     */
 
-    private <T extends Template> boolean validSchema(
-        Class<T> template, 
-        ObjectNode node
-    ){
-        boolean valid = true;
+    private List<TemplateRef<?>> templates = List.of(
+        new TemplateRef<>(DTO.Account.class),
+        new TemplateRef<>(DTO.Device.class),
+        new TemplateRef<>(DTO.Config.class),
+        new TemplateRef<>(DTO.Modules.class),
+        new TemplateRef<>(DTO.Data.class),
+        new TemplateRef<>(DTO.Plugins.class),
+        new TemplateRef<>(DTO.Cikey.class)
+    );
 
-        for (FieldRules rule : this.rules.get(template)){
-            JsonNode field = node.get(rule.name);
+    private void validate(){
+        /**
+         * The file is valid or not is checked automatically when we try to read it. Because, the
+         * template file is read and is parsed to a template object directly by the Serpar.
+         * 
+         * So the file validation check need not be implemented here. If the file read operation
+         * raises FileNotFoundException, then we create a default file assuming it is a fresh run.
+         * Or if it just raises a broad IOException, it can be treated as file parsing exception
+         * (assumption is made based on the Serpar implementation).
+         * 
+         * In case of IOException, don't touch the file (atleast for now) but just keep defaulted
+         * data in memory, later when we implement recovery method, we will decide whether to
+         * default the file or extract maximum possible data from it.
+         */
 
-            switch (rule.type){
-                case "int":
-                    if (field == null || field.isNull() || !field.isInt()){
-                        node.put(rule.name, 0);
-                        valid = false;
-                    }
+        for (TemplateRef<?> ref : this.templates){
 
-                    break;
-            
-                case "string":
-                    if (field == null || field.isNull() || !field.isTextual()){
-                        node.put(rule.name, "");
-                        valid = false;
-                    }
-
-                    break;
-            
-                case "boolean":
-                    if (field == null || field.isNull() || !field.isBoolean()){
-                        node.put(rule.name, false);
-                        valid = false;
-                    }
-            }
-        }
-        
-        return valid;
-    }
-
-    private void validate()
-    throws Exception{
-        /*
-        A file's schema is said to be invalid if data in a field is not of expected Service. Example,
-        {"username": 123}
-
-        And a file's format is invalid if it can't be parsed into the template DTO (invalid JSON)
-        */
-
-        for (Class<? extends Template> template : this.rules.keySet()){
-            String tem_name = template.getSimpleName();
-
-            try{
-                JsonNode raw = IO.getJsonNode(template);
-                // Will be replaced as, FileIO reads and parses file, return FileContent object
-                // (Abstracted accross JSON, CONF, BIN)
-
-                if (raw == null || !raw.isObject()) throw new IOException();
-
-                ObjectNode node = (ObjectNode) raw;
-
-                if (!this.validSchema(template, node)){
-                    this.stream.log(this, "ERROR", "Invalid file schema for " + tem_name);
-
-                    try{
-                        // node would be updated if schema is invalid. So we need to write those
-                        // updates back into the file
-
-                        IO.writeJsonNode(template, node);
-                        
-                        this.stream.log(
-                            this, "INFO", "Defaulted invalid file content for " + tem_name
-                        );
-                    } catch (Exception e){
-                        // Failed to write file. Stop application startup
-
-                        this.stream.log(
-                            this, "CRITICAL", "Failed to default invalid file, " + tem_name
-                        );
-
-                        this.report.setAppState(AppState.TERMINATE);
-
-                        return;
-                    }
-                }
-            } catch (IOException e){
-                // Invalid format.
-                // This could be caused due to user tinkering files or corrupted file write.
-                // Try backup restore first and then default file write if it fails
-
-                this.stream.log(this, "ERROR", "Invalid file format for " + tem_name);
-
-                if (!recover(template)){
-                    // Recovery failed. Create default files
-                    
-                    try{
-                        IO.createAndWrite(template);
-                        this.stream.log(this, "INFO", "Created default file for " + tem_name);
-                    } catch (Exception f){
-                        // Failed to write defaults. Stop application startup
-
-                        this.stream.log(
-                            this, "CRITICAL", "Failed to recover/create " + tem_name + "."
-                        );
-
-                        this.report.setAppState(AppState.TERMINATE);
-
-                        return;
-                    }
-                } else{
-                    // Backups recovered
-                    this.stream.log(this, "INFO", "Recovered backup for " + tem_name + ".");
-                }
-            }
-        }
-    }
-
-    private void fieldRules(){
-        /*
-        Initially, we will get the classes which implement Template interface, that means, the
-        classes which are file templates.
-
-        For each such class, we create field rules object, skipping static fields (which doesn't
-        include 'path')
-        */
-        
-        List<Class<? extends Template>> templates = List.of(
-            Account.class,
-            Device.class,
-            Modules.class,
-            Config.class,
-            Data.class,
-            Plugins.class,
-            Cikey.class
-        );
-       
-        for (Class<? extends Template> template : templates){
-
-            if (!Template.class.isAssignableFrom(template)) continue;
-
-            this.rules.put(template, new ArrayList<>());
-            Field fields[] = template.getDeclaredFields();
-
-            for (Field field : fields){
-
-                if (Modifier.isStatic(field.getModifiers())) continue;
-
-                this.rules.get(template).add(
-                    new FieldRules(
-                        field.getName(),
-                        field.getType().getSimpleName().toLowerCase()
-                    )
+            try { ref.create(); }
+            catch (ReflectiveOperationException e){
+                this.stream.log(
+                    this,
+                    "CRITICAL",
+                    "Failed to create template object for " + ref.name() + ": " + e
                 );
+
+                this.report.setAppState(AppState.TERMINATE);
+                break;
+            }
+
+            try { ref.read(); }
+            catch (java.io.FileNotFoundException e){
+                this.stream.log(this, "WARNING", e.getLocalizedMessage());
+
+                try { ref.write(); }
+                catch (java.io.IOException e2){
+                    this.stream.log(
+                        this,
+                        "CRITICAL",
+                        "Failed to create default template file for " + ref.name() + ": " + e2.toString()
+                    );
+
+                    this.report.setAppState(AppState.TERMINATE);
+                    break;
+                }
+            } catch (java.io.IOException e){
+                this.stream.log(
+                    this,
+                    "ERROR",
+                    "Failed to read template file for " + ref.name() + ": " + e.toString()
+                );
+
+                this.report.setAppState(AppState.TERMINATE);
+                break;
             }
         }
     }
     
     @Override
     public void run(){
-        this.stream.log(this, "INFO", "Validating file system schema and format...");
+        this.stream.log(this, "INFO", "Initiated file system validation.");
         
         // Makes sure directories exist already
         IO.Utils.makedirs();
-
-        // Set field rules for each file template
-        this.fieldRules();
-
-        try{ this.validate(); }
-        catch (Exception e) {
-            /*
-            This is development issue, not any exception or error related to user and/or their
-            environment. Chances of reaching this are low but never zero !!!
-            */
-
-            this.stream.log(
-                this, "CRITICAL", 
-                "Expected data field doesn't exist or can't be accessed in UNKNOWN FILE."
-            );
-
-            this.report.setAppState(AppState.TERMINATE);
-        }
-
-        this.rules.clear();
+        
+        this.validate();
     }
 
     protected Schema(Stream stream, Report report){
         this.stream = stream;
         this.report = report;
-
-        this.rules = new HashMap<>();
     }
 }

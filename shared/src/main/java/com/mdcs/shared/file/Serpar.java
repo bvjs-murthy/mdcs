@@ -121,6 +121,8 @@ public class Serpar {
                 if (!datafields.containsKey(field.getName())) continue;
                 
                 field.setAccessible(true);
+
+                if (Modifier.isStatic(field.getModifiers())) continue;
                     
                 try {
                     field.set(tem, cast(datafields.get(field.getName()), field.getType()));
@@ -141,6 +143,8 @@ public class Serpar {
 
             for (Field field : fields) {
                 field.setAccessible(true);
+
+                if (Modifier.isStatic(field.getModifiers())) continue;
 
                 try {
                     Object value = field.get(tem);

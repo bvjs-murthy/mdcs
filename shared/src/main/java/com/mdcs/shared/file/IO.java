@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdcs.shared.utils.SysUtils;
@@ -37,21 +39,25 @@ public class IO {
 
         public static <T extends DTO.Template<T>> void read(T tem)
         throws IOException{
-            Path path = Paths.get(tem.getPath()); // throws InvalidPathException
+            Objects.requireNonNull(tem, "Expected template object cannot be null.");
+            Path path = Paths.get(tem.getPath());
 
             if (!Files.exists(path))
-                throw new FileNotFoundException("File '" + path.getFileName() + "' not found");
+                throw new FileNotFoundException("File '" + tem.getPath() + "' not found");
 
             tem.getSerpar().parse(Files.readAllBytes(path), tem);
         }
 
         public static <T extends DTO.Template<T>> void write(T tem)
         throws IOException{
+            Objects.requireNonNull(tem, "Expected template object cannot be null.");
             Path path = Paths.get(tem.getPath());
+
             Files.write(path, tem.getSerpar().serialize(tem));
         }
 
         public static <T extends DTO.Template<T>> boolean exists(T tem){
+            Objects.requireNonNull(tem, "Expected template object cannot be null.");
             return Files.exists(Paths.get(tem.getPath()));
         }
     }
@@ -64,16 +70,18 @@ public class IO {
         
         public static byte[] read(String p)
         throws IOException{
+            Objects.requireNonNull(p, "Expected file path cannot be null.");
             Path path = Paths.get(p); // throws InvalidPathException
 
             if (!Files.exists(path))
-                throw new FileNotFoundException("File '" + path.getFileName() + "' not found");
+                throw new FileNotFoundException("File '" + path + "' not found");
 
             return Files.readAllBytes(path);
         }
 
         public static void write(String p, byte[] content)
         throws IOException{
+            Objects.requireNonNull(p, "Expected file path cannot be null.");
             Path path = Paths.get(p);
             Files.write(path, content);
         }
@@ -90,8 +98,8 @@ public class IO {
             new File(app_dir, "app").mkdirs();
             new File(app_dir, "entity").mkdirs();
             new File(app_dir, "log").mkdirs();
-            new File(app_dir, "plugin").mkdir();
-            new File(app_dir, "secret").mkdir();
+            new File(app_dir, "plugin").mkdirs();
+            new File(app_dir, "secret").mkdirs();
         }
 
         public static String toJson(Object obj)

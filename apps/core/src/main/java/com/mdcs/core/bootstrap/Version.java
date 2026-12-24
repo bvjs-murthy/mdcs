@@ -210,17 +210,6 @@ public class Version implements Runnable{
 
             Thread.currentThread().interrupt();
 
-        } catch (NoSuchFieldException | IllegalAccessException e){
-            /*
-            This error is not user/environment caused. This is a development bug. Generally
-            application is terminated because, this may cause unexpected behaviors
-            */
-
-            this.stream.log(
-                this, "ERROR", "Failed to fetch version metadata; " + e.getMessage() + '.'
-            );
-
-            this.report.setAppState(AppState.TERMINATE);
         }
     }
 
