@@ -3,35 +3,50 @@ package main
 // Main Server for MDCS
 
 import (
+	"context"
 	"fmt"
-	"log"
 	"mdcs-server/core/bootstrap"
 	"mdcs-server/data"
 	"mdcs-server/modules"
 	"net/http"
+	"os"
 )
 
 func main() {
-	if !bootstrap.Run() {
+
+	if err := bootstrap.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		return
 	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	data.RefreshMetadata(ctx)
 
 	db, err := data.Connect()
 
 	if err != nil {
-		log.Fatal("Failed to connect to database:", err)
+		fmt.Fprintln(os.Stderr, err)
+		return
 	}
 
 	defer db.Close()
 
-	log.Println("Connected to database successfully.")
-
 	mux := http.NewServeMux()
 	modules.Router(mux)
-
 	app := http.StripPrefix("/mdcs", mux)
 
-	// Port should be moved to .env and is imported at run-time
-	fmt.Println("process: Server listening at :1800")
-	http.ListenAndServe("0.0.0.0:1800", app)
+	port := os.Getenv("PORT")
+
+	if port == "" {
+		fmt.Fprintln(os.Stderr, "CRITICAL: Failed to locate PORT field (in .env).")
+		return
+	}
+
+	fmt.Fprintln(os.Stderr, "INFO: Initiated server. Listening at :"+port+"...")
+
+	if err := http.ListenAndServe("0.0.0.0:"+port, app); err != nil {
+		fmt.Fprintln(os.Stderr, "CRITICAL: Failed to initiate server: %w", err)
+	}
 }

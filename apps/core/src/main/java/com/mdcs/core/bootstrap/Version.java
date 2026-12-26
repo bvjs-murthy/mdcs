@@ -1,11 +1,11 @@
 package com.mdcs.core.bootstrap;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.http.HttpResponse;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
-
 import com.mdcs.shared.file.DTO;
 import com.mdcs.shared.file.IO;
 import com.mdcs.shared.models.Report;
@@ -18,16 +18,16 @@ import com.mdcs.core.Stream;
 import com.mdcs.core.Stream.Message;
 import com.mdcs.core.Stream.UpdateAct;
 
-/*
-Validates version format, checks for update and plugin compatibilty between plugins and
-application version.
-*/
+/**
+ * Validates version format, checks for update and plugin compatibilty between plugins and
+ * application version.
+ */
 
-/*
-For now only plugin to application compatibility is checked. Assuming if a plugin is compatible
-with the application, they are compatible with another plugin which is compatible with the 
-application aswell.
-*/
+/**
+ * For now only plugin to application compatibility is checked. Assuming if a plugin is compatible
+ * with the application, they are compatible with another plugin which is compatible with the 
+ * application aswell.
+ */
 
 public class Version implements Runnable{
     private Stream stream;
@@ -38,27 +38,24 @@ public class Version implements Runnable{
     private DTO.Plugins plugins;
     
     private void pluginUpate(){
-        /*
-        Plugin update availabiity can be of 2 types.
-        One is when new version is available but the current version is still supported by the
-        application.
-        Another is when current version has become incompatible with the application. In such
-        cases, respective plugin is marked incompatible and its existence is neglected.
-        */
+        /**
+         * Plugin update availabiity can be of 2 types.
+         * One is when new version is available but the current version is still supported by the
+         * application.
+         * Another is when current version has become incompatible with the application. In such
+         * cases, respective plugin is marked incompatible and its existence is neglected.
+         */
 
         Map<String, UpdRes.Plugin> plugins = this.ver_meta.body.plugins;
 
         for (String name : plugins.keySet()){
             UpdRes.Plugin plugin = plugins.get(name);
-            String curr_ver = plugin.curr_ver;
-            String avail_ver = plugin.avail_ver;
+            String curr_ver = plugin.current;
+            String avail_ver = plugin.available;
 
-            // Set compatibility
             this.plugins.plugins.get(name).compatible = plugin.compatible;
 
-            if (plugin.update_req){
-                // Pass plugin name, currnt version, available version and continue to application
-
+            if (plugin.update){
                 this.stream.log(
                     this, "INFO", 
                     "Plugin update available " +
@@ -75,40 +72,36 @@ public class Version implements Runnable{
             }
         }
         
-        try{
-            IO.Template.write(this.plugins);
-        } catch (Exception e){
-            /*
-            When can't write the plugin compatibility back to file, can't say if that plugin is
-            valid or not further in application. So, treating all the plugins incompatible. But
-            wait, what is even the purpose of the application alone when don't have any plugins
-            => Terminate application startup. May change this later...
-            */
-
-            this.stream.log(this, "ERROR", "Failed to persist plugin compatibility");
-            this.report.setAppState(AppState.TERMINATE);
+        try{ IO.Template.write(this.plugins); }
+        catch (Exception e){
+            /**
+             * When can't write the plugin compatibility back to file, can't say if that plugin is
+             * valid or not further in application. So, treating all the plugins incompatible.
+             */
+            
+            throw new RuntimeException("Failed to persist plugin compatibility.");
         }
     }
     
     private void appUpdate(){
-        /*
-        From the metadata we get from the server, will decide if app update is available or not.
+        /**
+         * From the metadata we get from the server, will decide if app update is available or not.
+         *
+         * An app update is classified into:
+         *   - Critical update
+         *   - Minor update
+         *   - Patch update
+         *
+         * In case of critical update, will block the main app execution (May include modular block
+         * in future updates).
+         * In any other cases, will continue to app after noticing the user about the update.
+         */
 
-        An app update is classified into:
-            - Critical update
-            - Minor update
-            - Patch update
-    
-        In case of critical update, will block the main app execution (May include modular block
-        in future updates).
-        In any other cases, will continue to app after noticing the user about the update.
-        */
-
-        String curr_ver = this.ver_meta.body.app.cur_ver;
-        String avail_ver = this.ver_meta.body.app.avail_ver;
+        String curr_ver = this.ver_meta.body.app.current;
+        String avail_ver = this.ver_meta.body.app.available;
     
         // Checking for critical update
-        if (this.ver_meta.body.app.critical_update){
+        if (this.ver_meta.body.app.critical_upd){
             // Block the app startup and inform user
 
             this.stream.log(
@@ -118,26 +111,14 @@ public class Version implements Runnable{
             );
 
             this.stream.send(
-                new Message(
-                    UpdateAct.CRITICAL, 
-                    null, 
-                    curr_ver + " " + avail_ver
-                )
+                new Message(UpdateAct.CRITICAL, null, curr_ver + " " + avail_ver)
             );
             this.report.setAppState(AppState.BLOCK);
 
             return;
         }
     
-        // Checking for other available updates
-        String avail[] = avail_ver.split("\\.");
-        String curr[] = curr_ver.split("\\.");
-    
-        if (
-            Integer.parseInt(avail[0]) > Integer.parseInt(curr[0])
-            || Integer.parseInt(avail[1]) > Integer.parseInt(curr[1])
-            || Integer.parseInt(avail[2]) > Integer.parseInt(curr[2])
-        ){
+        if (this.ver_meta.body.app.update){
             // New update available => Notify user and continue app execution
 
             this.stream.log(
@@ -164,18 +145,30 @@ public class Version implements Runnable{
         this out of this class.
         */
         
+        try { IO.Template.read(this.plugins); }
+        catch (FileNotFoundException fe){
+            // This case implies that bootstrap was failed or the user has deleted the file.
+            // Then treat like there are no plugins installed and continue.
+
+            this.stream.log(this, "ERROR", fe.getLocalizedMessage());
+        } catch (IOException ie){
+            // This can either be a file corruption or development issue. If it is file corruption
+            // treat like there are no plugins installed.
+
+            this.stream.log(this, "ERROR", "Failed to parse Plugins data.");
+        }
+
         try{
-            // Data as written by local plugins available on user device
-            IO.Template.read(this.plugins);
             Map<String, DTO.Plugin> plg_data;
 
-            if ((plg_data = this.plugins.plugins) == null) plg_data = new HashMap<>();
+            if (this.plugins == null || (plg_data = this.plugins.plugins) == null)
+                plg_data = new HashMap<>();
 
             // Final object to send to server
             UpdReq message = new UpdReq();
             message.body = new UpdReq.Body();
             
-            message.body.app.current_version = this.ver.getProperty("app.version");
+            message.body.app.current = this.ver.getProperty("app.version");
 
             for (String name : plg_data.keySet())
                 message.body.plugins.put(
@@ -189,27 +182,21 @@ public class Version implements Runnable{
             
             this.ver_meta = IO.Utils.toObject(res.body(), Network.UpdRes.class);
         } catch (IOException e){
-            /*
-            Means, failed to write/read from a file (user/environment related issue). In this case
-            can't reliably move forward with plugins update checks, but can check for application
-            updates.
-            */
+            /**
+             * This means, there were I/O errors while sending request or receiving response.
+             * Whateverit is, we didn't get the metadata we want. So, we shouldn't continue with
+             * app and plugin updates because we don't have required data.
+             */
 
-            this.stream.log(this, "ERROR", "Failed to persist plugin compatibility.");
-            throw new RuntimeException();
-
+            throw new RuntimeException("Failed to fetch version metadata (server-I/O err).");
         } catch (InterruptedException e){
-            /*
-            This implies that server request was interrupted while in process. So, will continue
-            to application without update check
-            */
-
-            this.stream.log(
-                this, "ERROR", "Failed to fetch version metadata; " + e.getMessage() + '.'
-            );
+            /**
+             * This implies that server request was interrupted while in process. So, will continue
+             * to application without update check
+             */
 
             Thread.currentThread().interrupt();
-
+            throw new RuntimeException("Failed to fetch version metadata (server-Interruption err).");
         }
     }
 
@@ -228,7 +215,7 @@ public class Version implements Runnable{
                 
                 this.stream.log(
                     this, "ERROR",
-                    "Invalid version string for '" + key + "' {" + version + "}."
+                    "Invalid version format for '" + key + "' {" + version + "}."
                 );
 
                 return false;
@@ -242,18 +229,21 @@ public class Version implements Runnable{
     public void run(){
         this.stream.log(
             this, "INFO", 
-            "Initializing installed version verification and checking for updates..."
+            "Initiated installed version verification and update check."
         );
 
         if (!this.format()){
-            // Stop application startup
             this.report.setAppState(AppState.TERMINATE);
             return;
         }
 
-        this.metadata();
-        this.appUpdate();
-        this.pluginUpate();
+        try{
+            this.metadata();
+            this.appUpdate();
+            this.pluginUpate();
+        } catch (RuntimeException e){
+            this.stream.log(this, "ERROR", e.getLocalizedMessage());
+        }
     }
     
     protected Version(Stream stream, ProtoMet server, Properties ver, Report report){

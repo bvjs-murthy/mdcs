@@ -36,17 +36,15 @@ public class ProtoMet {
         return res;
     }
 
-    public String get(String api, String headers[])
+    public HttpResponse<String> get(String endpoint, String[] headers)
     throws IOException, InterruptedException{
         HttpRequest req = HttpRequest.newBuilder()
-            .uri(URI.create(this.url_base + api))
+            .uri(URI.create(this.url_base + endpoint))
             .headers(headers)
             .GET()
             .build();
-
-        HttpResponse<String> res = this.client.send(req, HttpResponse.BodyHandlers.ofString());
         
-        return res.toString();
+        return this.client.send(req, HttpResponse.BodyHandlers.ofString());
     }
 
     public ProtoMet(Properties APP){

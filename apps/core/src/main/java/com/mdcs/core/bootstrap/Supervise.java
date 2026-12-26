@@ -34,11 +34,11 @@ public class Supervise{
     public Report report;
 
     public void run(){
-        this.stream.log(this, "INFO", "Initiating application bootstrap...");
+        this.stream.log(this, "INFO", "Initiated application bootstrap.");
 
         Schema schema = new Schema(this.stream, this.report);
         Thread sch_worker = new Thread(schema);
-        sch_worker.setDaemon(true);
+        sch_worker.setDaemon(false); // Partial schema generation/validation leads to staleness
 
         Version version = new Version(this.stream, this.server, this.vers, this.report);
         Thread ver_worker = new Thread(version);

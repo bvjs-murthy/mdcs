@@ -10,16 +10,16 @@ type Range struct {
 }
 
 type Plugin struct {
-	AvailableVersion        string `json:"available_version"`
-	MinimumSupportedVersion string `json:"minimum_supported_version"`
-	ReleaseDate             string `json:"release_date"`
-	CompatibleAppVersions   Range  `json:"compatible_app_versions"`
+	Available      string `json:"available"`
+	MinSupported   string `json:"min_supported"`
+	ReleaseD       string `json:"release_d"`
+	CompatibleApps Range  `json:"compatible_apps"`
 }
 
 type App struct {
-	LatestVersion           string `json:"latest_version"`
-	MinimumSupportedVersion string `json:"minimum_supported_version"`
-	ReleaseDate             string `json:"release_date"`
+	Latest       string `json:"latest"`
+	MinSupported string `json:"min_supported"`
+	ReleaseD     string `json:"release_d"`
 }
 
 // Main DTO

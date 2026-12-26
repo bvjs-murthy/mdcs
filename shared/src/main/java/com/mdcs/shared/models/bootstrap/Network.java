@@ -3,7 +3,6 @@ package com.mdcs.shared.models.bootstrap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import com.mdcs.shared.models.network.Http.Request;
 import com.mdcs.shared.models.network.Http.Response;
 
@@ -17,7 +16,7 @@ public class Network {
     public static class UpdReq extends Request<UpdReq.Body>{
 
         public static class App{
-            public String current_version;
+            public String current;
         }
         
         public static class Body{
@@ -34,16 +33,17 @@ public class Network {
     public static class UpdRes extends Response<UpdRes.Body>{
 
         public static class App{
-            public String cur_ver;
-            public String avail_ver;
-            public boolean critical_update;
+            public String current;
+            public String available;
+            public boolean critical_upd;
+            public boolean update;
         }
 
         public static class Plugin{
-            public String curr_ver;
-            public String avail_ver;
+            public String current;
+            public String available;
             public boolean compatible;
-            public boolean update_req;
+            public boolean update;
         }
 
         public static class Body{

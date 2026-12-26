@@ -3,6 +3,7 @@ package version
 import (
 	"encoding/json"
 	"io"
+	"mdcs-server/modules/shared"
 	"net/http"
 )
 
@@ -16,24 +17,35 @@ func versionCheck(res http.ResponseWriter, req *http.Request) {
 	data, err := io.ReadAll(req.Body)
 
 	if err != nil {
-		return
+		respld := shared.Response{
+			Message: "Failed to read payload.",
+		}
+
+		shared.ProcessErr(respld, res, 500)
 	}
 
-	var update_check_data UpdateCheckRequest
-	err = json.Unmarshal(data, &update_check_data)
+	var upd_data UpdateChkReq
 
-	if err != nil {
-		return
+	if err = json.Unmarshal(data, &upd_data); err != nil {
+		respld := shared.Response{
+			Message: "Failed to parse payload contents.",
+		}
+
+		shared.ProcessErr(respld, res, 400)
 	}
 
-	response, err := responseBuilder(update_check_data)
+	resp, err, status := updates(upd_data)
 	if err != nil {
-		return
+		shared.ProcessErr(shared.Response{Message: err.Error()}, res, status)
 	}
 
-	json_data, err := json.Marshal(response)
+	json_data, err := json.Marshal(resp)
 	if err != nil {
-		return
+		respld := shared.Response{
+			Message: "Failed to serialize payload contents.",
+		}
+
+		shared.ProcessErr(respld, res, 500)
 	}
 
 	res.Header().Set("Content-Type", "application/json")

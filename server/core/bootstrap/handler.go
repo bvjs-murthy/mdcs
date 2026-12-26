@@ -5,6 +5,7 @@ package bootstrap
 import (
 	"fmt"
 	"mdcs-server/data"
+	"os"
 )
 
 /*
@@ -14,21 +15,16 @@ Bootstrap includes the phases:
 - Check persistence files existence and validate their format and schema
 */
 
-func Run() bool {
-	fmt.Println("process: Starting server bootstrap")
-	err := env()
+func Run() error {
+	fmt.Fprintln(os.Stderr, "INFO: Initiated server bootstrap.")
 
-	if err != nil {
-		fmt.Println("fatal: .env file can't be located or loaded")
-		return false
+	if err := env(); err != nil {
+		return fmt.Errorf("CRITICAL: Failed to load .env file: %w", err)
 	}
 
-	err = data.GetMetadata()
-
-	if err != nil {
-		fmt.Println("fatal: Could not load version metadata")
-		return false
+	if err := data.FetchMetadata(); err != nil {
+		return err
 	}
 
-	return true
+	return nil
 }

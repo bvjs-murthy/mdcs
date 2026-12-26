@@ -12,20 +12,18 @@ are classified into extention classes of app error (parent write error).
 Right now, it is just a util function that saves us from writing this common
 multiple times.
 */
-func ProcessErr(respld Response, err error, res http.ResponseWriter) {
+func ProcessErr(respld Response, res http.ResponseWriter, status int) {
 	respld.Status = false
 	respld.Body = nil
-	respld.Error = err.Error()
-
-	// Message can be sent through extention object, right now it is blank.
-	respld.Message = ""
 
 	payload, err := json.Marshal(respld)
 
 	if err != nil {
-		http.Error(res, err.Error(), http.StatusInternalServerError)
+		http.Error(res, "Internal server error", http.StatusInternalServerError)
 		return
 	}
 
+	res.Header().Set("Content-Type", "application/json")
+	res.WriteHeader(status)
 	res.Write(payload)
 }

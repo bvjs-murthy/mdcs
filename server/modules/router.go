@@ -9,7 +9,7 @@ import (
 
 func Router(mux *http.ServeMux) {
 	mux.HandleFunc("/ping", func(res http.ResponseWriter, req *http.Request) {
-		fmt.Fprintf(res, "Hello, there!\n")
+		fmt.Fprintf(res, "Hey buddy, wassup!\n")
 	})
 
 	var auth_mux *http.ServeMux = http.NewServeMux()
