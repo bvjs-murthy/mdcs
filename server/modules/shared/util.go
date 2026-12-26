@@ -14,7 +14,7 @@ multiple times.
 */
 func ProcessErr(respld Response, res http.ResponseWriter, status int) {
 	respld.Status = false
-	respld.Body = nil
+	respld.Body = ""
 
 	payload, err := json.Marshal(respld)
 

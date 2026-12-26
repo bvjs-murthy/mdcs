@@ -14,6 +14,7 @@ import com.mdcs.shared.models.bootstrap.Network;
 import com.mdcs.shared.models.bootstrap.Network.UpdReq;
 import com.mdcs.shared.models.bootstrap.Network.UpdRes;
 import com.mdcs.shared.network.ProtoMet;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.mdcs.core.Stream;
 import com.mdcs.core.Stream.Message;
 import com.mdcs.core.Stream.UpdateAct;
@@ -177,10 +178,17 @@ public class Version implements Runnable{
                 );
 
             HttpResponse<String> res = server.post(message);
-
-            // Need implementation to handle internal errors
             
-            this.ver_meta = IO.Utils.toObject(res.body(), Network.UpdRes.class);
+            try{
+                this.ver_meta = IO.Utils.toObject(res.body(), Network.UpdRes.class);
+
+                if (!this.ver_meta.status)
+                    throw new RuntimeException(this.ver_meta.message);
+
+                this.stream.log(this, "INFO", this.ver_meta.message);
+            } catch (JsonProcessingException e){
+                throw new RuntimeException(res.body());
+            }
         } catch (IOException e){
             /**
              * This means, there were I/O errors while sending request or receiving response.

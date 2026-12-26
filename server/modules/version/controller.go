@@ -39,7 +39,22 @@ func versionCheck(res http.ResponseWriter, req *http.Request) {
 		shared.ProcessErr(shared.Response{Message: err.Error()}, res, status)
 	}
 
-	json_data, err := json.Marshal(resp)
+	json_resp, err := json.Marshal(resp)
+	if err != nil {
+		respld := shared.Response{
+			Message: "Failed to serialize application payload contents.",
+		}
+
+		shared.ProcessErr(respld, res, 500)
+	}
+
+	respld := shared.Response{
+		Status:  true,
+		Body:    string(json_resp),
+		Message: "Application and plugins version verification successful.",
+	}
+
+	json_data, err := json.Marshal(respld)
 	if err != nil {
 		respld := shared.Response{
 			Message: "Failed to serialize payload contents.",
