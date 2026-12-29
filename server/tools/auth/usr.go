@@ -135,15 +135,85 @@ func GenRefreshTok(uid string) (string, error) {
 	_, err = data.Pool.Exec(
 		context.Background(),
 		`
-		INSERT INTO auth_tokens
-			(user_id, token, created_at)
-
-		VALUES
-			($1, $2, NOW())
+		INSERT INTO refreshtoks (user_id, token, created_at)
+		VALUES ($1, $2, NOW())
+		ON CONFLICT (user_id)
+		DO UPDATE SET
+			token = EXCLUDED.token,
+			created_at = EXCLUDED.created_at
 		`,
 		uid,
 		string(hashed),
 	)
 
 	return token, err
+}
+
+func VerAuthTok(tokenstr string) (string, error, bool) {
+	token, err := jwt.Parse(
+		tokenstr,
+		func(t *jwt.Token) (any, error) {
+
+			if t.Method != jwt.SigningMethodHS256 {
+				return "", fmt.Errorf("Unexpected token signing method")
+			}
+
+			return []byte(os.Getenv("JWT_KEY")), nil
+		},
+	)
+
+	if err != nil || !errors.Is(err, jwt.ErrTokenExpired) {
+		return "", fmt.Errorf("Invalid auth token."), false
+	}
+
+	if token == nil {
+		return "", fmt.Errorf("Auth token is null after parsing."), false
+	}
+
+	claims, ok := token.Claims.(jwt.MapClaims)
+
+	if !ok {
+		return "", fmt.Errorf("Invalid claims mapped to auth token."), false
+	}
+
+	uid, ok := claims["user_id"].(string)
+
+	if !ok {
+		return "", fmt.Errorf("Invalid user id or mapping to auth token."), false
+	}
+
+	if errors.Is(err, jwt.ErrTokenExpired) {
+		return uid, fmt.Errorf("Auth token expired"), true
+	}
+
+	return uid, nil, true
+}
+
+func VerRefreshTok(uid, tokenstr string) error {
+	var stored string
+	var createdat time.Time
+
+	err := data.Pool.QueryRow(
+		context.Background(),
+		`
+		SELECT token, created_at
+		FROM refreshtoks
+		WHERE user_id = $1
+		`,
+		uid,
+	).Scan(&stored, &createdat)
+
+	if err != nil {
+		return fmt.Errorf("Failed to fetch stored refresh token.")
+	}
+
+	if time.Since(createdat) >= 7*24*time.Hour {
+		return fmt.Errorf("Refresh token has expired.")
+	}
+
+	if bcrypt.CompareHashAndPassword([]byte(stored), []byte(tokenstr)) != nil {
+		return fmt.Errorf("Invalid refresh token.")
+	}
+
+	return nil
 }

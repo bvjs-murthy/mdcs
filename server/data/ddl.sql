@@ -63,7 +63,7 @@ CREATE TABLE otp (
 );
 
 
-CREATE TABLE auth_tokens (
+CREATE TABLE refreshtoks (
     user_id UUID PRIMARY KEY,
     token TEXT NOT NULL,
     created_at TIMESTAMP NOT NULL,

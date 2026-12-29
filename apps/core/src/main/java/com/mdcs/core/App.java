@@ -138,13 +138,12 @@ class App {
 
         if (code != 0) return code;
 
-        if (new UserState(this.stream).resolve().equals("LOGGED_OUT")){
+        if (new UserState(this.server, this.stream).resolve().equals("LOGGED_OUT")){
             // Get the auth choice from user and perform the respective flow.
-            CompletableFuture<Response> promise;
             String choice;
 
             try {
-                promise = this.stream.request(
+                CompletableFuture<Response> promise = this.stream.request(
                     new Message(Stream.AuthAct.AUTH_CHOICE, null, null)
                 );
 
@@ -153,13 +152,7 @@ class App {
             catch (InterruptedException e) { return 11; }
             catch (ExecutionException e) { return 20; }
 
-            if (choice.toLowerCase().equals("login"))
-                return this.auth("login");
-
-            else if (choice.toLowerCase().equals("register"))
-                return this.auth("register");
-
-            else return 2;
+            return this.auth(choice.toLowerCase());
         }
 
         // Enrollment is implicitly handled by login or register sub-routines itself.

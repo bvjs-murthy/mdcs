@@ -2,11 +2,9 @@ package com.mdcs.shared.security;
 
 import java.io.IOException;
 import java.util.Base64;
-
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
-
 import com.mdcs.shared.file.DTO;
 import com.mdcs.shared.file.IO;
 

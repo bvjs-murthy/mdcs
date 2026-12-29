@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"fmt"
 	"mdcs-server/data"
 	"mdcs-server/tools/auth"
 	"time"
@@ -14,19 +15,36 @@ import (
 )
 
 func getAccessTokens(uid string) (string, string, error) {
-	auth_tok, err := auth.GenAuthTok(uid)
+	authtok, err := auth.GenAuthTok(uid)
 
 	if err != nil {
-		return "", "", errors.New("TOK_GEN_ERR")
+		return "", "", fmt.Errorf("Failed to generate auth token.")
 	}
 
-	refresh_tok, err := auth.GenRefreshTok(uid)
+	refreshtok, err := auth.GenRefreshTok(uid)
 
 	if err != nil {
-		return "", "", errors.New("TOK_GEN_ERR")
+		return "", "", fmt.Errorf("Failed to generate refresh token.")
 	}
 
-	return auth_tok, refresh_tok, nil
+	return authtok, refreshtok, nil
+}
+
+func verAccessToks(authtok, refreshtok string) (string, error) {
+	uid, err, valid := auth.VerAuthTok(authtok)
+
+	if err != nil {
+
+		if !valid {
+			return "", fmt.Errorf("Invalid auth token.")
+		}
+
+		if auth.VerRefreshTok(uid, refreshtok) != nil {
+			return "", fmt.Errorf("Access tokens are invalid or expired.")
+		}
+	}
+
+	return uid, nil
 }
 
 func createUsr(usr CreateUsrReq) (string, error) {

@@ -17,6 +17,7 @@ import com.mdcs.shared.models.State.AuthState;
 import com.mdcs.shared.models.auth.Network.LoginReq;
 import com.mdcs.shared.models.auth.Network.LoginRes;
 import com.mdcs.shared.network.ProtoMet;
+import com.mdcs.shared.security.TokCipher;
 
 public class Login{
     private ProtoMet server;
@@ -157,8 +158,8 @@ public class Login{
             if (this.state.get() != AuthState.SUCCESS) return;
         }
 
-        this.user.authtok = payload.body.auth_tok;
-        this.user.refreshtok = payload.body.refresh_tok;
+        this.user.authtok = TokCipher.encrypt(payload.body.auth_tok);
+        this.user.refreshtok = TokCipher.encrypt(payload.body.refresh_tok);
 
         this.stream.log(this, "INFO", "Login workflow completed with no issues.");
     }

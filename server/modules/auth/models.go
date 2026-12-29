@@ -12,6 +12,11 @@ type ValidateUsrReq struct {
 	OTP    string `json:"otp"`
 }
 
+type TokvalReq struct {
+	Authtok    string `json:"authtok"`
+	Refreshtok string `json:"refreshtok"`
+}
+
 type EnrollFirReq struct {
 	UserId        string `json:"user_id"`
 	DeviceName    string `json:"device_name"`

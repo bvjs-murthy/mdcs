@@ -114,7 +114,6 @@ func addEnroll(res http.ResponseWriter, req *http.Request) {
 
 func login(res http.ResponseWriter, req *http.Request) {
 	data := req.Context().Value(LoginDataKey).(LoginReq)
-
 	var respld shared.Response
 
 	err, user_id, username, email, phase := loginVer(data)
@@ -184,4 +183,69 @@ func login(res http.ResponseWriter, req *http.Request) {
 	}
 
 	res.Write(payload)
+}
+
+func tokval(res http.ResponseWriter, req *http.Request) {
+	var data TokvalReq
+	err := json.NewDecoder(req.Body).Decode(data)
+	defer req.Body.Close()
+
+	if err != nil {
+		respld := shared.Response{
+			Message: "Failed to parse payload contents.",
+		}
+
+		shared.ProcessErr(respld, res, 400)
+		return
+	}
+
+	uid, err := verAccessToks(data.Authtok, data.Refreshtok)
+
+	if err != nil {
+		shared.ProcessErr(shared.Response{Message: err.Error()}, res, 401)
+		return
+	}
+
+	authtok, refreshtok, err := getAccessTokens(uid)
+
+	if err != nil {
+		shared.ProcessErr(shared.Response{Message: err.Error()}, res, 500)
+		return
+	}
+
+	body := map[string]string{
+		"authtok":   authtok,
+		"refrehtok": refreshtok,
+	}
+
+	json_body, err := json.Marshal(body)
+
+	if err != nil {
+		respld := shared.Response{
+			Message: "Failed to serialize application payload contents.",
+		}
+
+		shared.ProcessErr(respld, res, 500)
+		return
+	}
+
+	respld := shared.Response{
+		Status:  true,
+		Body:    string(json_body),
+		Message: "Access token validation successful.",
+	}
+
+	json_data, err := json.Marshal(respld)
+
+	if err != nil {
+		respld := shared.Response{
+			Message: "Failed to serialize payload contents.",
+		}
+
+		shared.ProcessErr(respld, res, 500)
+		return
+	}
+
+	res.Header().Set("Content-Type", "application/json")
+	res.Write(json_data)
 }

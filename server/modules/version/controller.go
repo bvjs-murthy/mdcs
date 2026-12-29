@@ -22,6 +22,7 @@ func versionCheck(res http.ResponseWriter, req *http.Request) {
 		}
 
 		shared.ProcessErr(respld, res, 500)
+		return
 	}
 
 	var upd_data UpdateChkReq
@@ -32,11 +33,13 @@ func versionCheck(res http.ResponseWriter, req *http.Request) {
 		}
 
 		shared.ProcessErr(respld, res, 400)
+		return
 	}
 
 	resp, err, status := updates(upd_data)
 	if err != nil {
 		shared.ProcessErr(shared.Response{Message: err.Error()}, res, status)
+		return
 	}
 
 	json_resp, err := json.Marshal(resp)
@@ -46,6 +49,7 @@ func versionCheck(res http.ResponseWriter, req *http.Request) {
 		}
 
 		shared.ProcessErr(respld, res, 500)
+		return
 	}
 
 	respld := shared.Response{
@@ -61,6 +65,7 @@ func versionCheck(res http.ResponseWriter, req *http.Request) {
 		}
 
 		shared.ProcessErr(respld, res, 500)
+		return
 	}
 
 	res.Header().Set("Content-Type", "application/json")

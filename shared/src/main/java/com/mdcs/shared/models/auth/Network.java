@@ -147,4 +147,28 @@ public class Network {
             public String refresh_tok;
         }
     }
+
+    public static class TokvalReq extends Request<TokvalReq.Body>{
+
+        public static class Body{
+            public String authtok, refreshtok;
+
+            public Body(String authtok, String refreshtok){
+                this.authtok = authtok;
+                this.refreshtok = refreshtok;
+            }
+        }
+
+        public TokvalReq(){
+            this.endpoint = "/auth/user/tokval";
+            this.addHeader("Content-type", "application/json");
+        }
+    }
+
+    public static class TokvalRes extends Response<TokvalRes.Body>{
+
+        public static class Body{
+            public String authtok, refreshtok;
+        }
+    }
 }
